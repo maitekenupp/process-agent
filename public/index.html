@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071d31">
+  <title>Process Agent · Maitê Kenupp</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true"><img src="process-agent-icon-c.png" alt="" width="26" height="26"></span> Process Agent</a>
+    <a href="#how-it-works">How it works</a>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title" aria-label="Rethink the way you work">
+          <span class="title-top" aria-hidden="true"><em><span>R</span><span>e</span><span>t</span><span>h</span><span>i</span><span>n</span><span>k</span></em><span class="title-space"></span><span class="title-script">the</span></span>
+          <span class="title-way">Way</span>
+          <span class="title-you">You</span>
+          <span class="title-work">Work</span>
+        </h1>
+        <p>Bring a repetitive task. Leave with a workflow you can question, adapt, and try.</p>
+      </div>
+      <a class="portrait" href="https://workwithdomus.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit DOMUS (opens in a new tab)">
+        <span class="spark" aria-hidden="true">✦</span>
+        <span class="spark small" aria-hidden="true">✧</span>
+        <span class="spark extra" aria-hidden="true">✦</span>
+        <img class="pose-default" src="maite-mascot-navy-cutout.png" alt="" width="240" height="280">
+        <img class="pose-idea" src="maite-mascot-idea-navy-cutout.png" alt="" width="240" height="280">
+      </a>
+    </section>
+
+    <section class="chat" aria-labelledby="chat-title">
+      <header class="chat-header">
+        <span class="mark" aria-hidden="true"><img src="process-agent-icon-c.png" alt="" width="26" height="26"></span>
+        <div><h2 id="chat-title">Process Agent</h2><p>Workflow design &amp; automation</p></div>
+        <p id="session-progress">0 / 5 messages</p>
+      </header>
+      <div class="conversation" id="conversation" role="log" aria-label="Conversation"></div>
+      <div class="examples" id="examples" aria-label="Example tasks">
+        <button type="button">I combine three reports every week.</button>
+        <button type="button">I send follow-ups after client calls.</button>
+      </div>
+      <form id="chat-form">
+        <label class="sr-only" for="message">Your message</label>
+        <textarea aria-describedby="composer-hint" maxlength="1500" id="message" name="message" rows="2" placeholder="Describe a task or ask a follow-up…" required></textarea>
+        <button class="primary" type="submit">Send <span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="composer-hint" id="composer-hint">Enter to send · Shift + Enter for a new line</p>
+      <p class="usage">This free demo has a daily AI usage limit. If it’s unavailable, please try again later.</p>
+      <button class="text-button" type="button" id="review-session" hidden>Review session summary</button>
+    </section>
+
+    <details id="how-it-works">
+      <summary>How it works</summary>
+      <p>The agent looks at what your process needs to produce, who uses it, and what can be standardized. It suggests a starting plan you can challenge or refine over five messages, then leaves you with a small test to try.</p>
+    </details>
+    <footer>Designed and built by <strong>Maitê Kenupp</strong>, founder of <a href="https://workwithdomus.com/" target="_blank" rel="noopener noreferrer">DOMUS</a>.</footer>
+  </main>
+
+  <dialog id="session-dialog" aria-labelledby="session-title">
+    <form method="dialog"><button class="close" aria-label="Close summary">×</button></form>
+    <div class="celebration" aria-hidden="true">✦ <img src="maite-mascot-celebrate.png" alt="" width="98" height="108"> ✦</div>
+    <h2 id="session-title">Workflow unlocked!</h2>
+    <p>Take your plan with you, or bring another process to the table.</p>
+    <div class="dialog-actions">
+      <button class="primary" type="button" id="copy-plan">Copy plan</button>
+      <button class="secondary" type="button" id="new-session">Start over</button>
+    </div>
+    <p id="copy-status" role="status"></p>
+  </dialog>
+</body>
+</html>
+
