@@ -46,10 +46,11 @@
       </div>
       <form id="chat-form">
         <label class="sr-only" for="message">Your message</label>
-        <textarea aria-describedby="composer-hint" maxlength="1500" id="message" name="message" rows="2" placeholder="Describe a task or ask a follow-up…" required></textarea>
+        <textarea aria-describedby="composer-hint privacy-note" maxlength="1500" id="message" name="message" rows="2" placeholder="Describe a task or ask a follow-up…" required></textarea>
         <button class="primary" type="submit">Send <span aria-hidden="true">↗</span></button>
       </form>
       <p class="composer-hint" id="composer-hint">Enter to send · Shift + Enter for a new line</p>
+      <p class="usage" id="privacy-note">Chat messages are sent to Cloudflare Workers AI. Use an example without personal or confidential information.</p>
       <p class="usage">This free demo has a daily AI usage limit. If it’s unavailable, please try again later.</p>
       <button class="text-button" type="button" id="review-session" hidden>Review session summary</button>
     </section>

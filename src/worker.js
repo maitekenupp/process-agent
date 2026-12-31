@@ -1,20 +1,75 @@
+const MAX_BODY_BYTES = 64 * 1024;
+
+function json(body, status = 200, headers = {}) {
+  return Response.json(body, {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+      ...headers,
+    },
+  });
+}
+
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
 
     if (pathname !== "/api/chat") {
-      return new Response("Page not found.", { status: 404 });
+      return json({ error: "Page not found." }, 404);
     }
 
     if (request.method !== "POST") {
-      return new Response("Use POST to send a message.", {
-        status: 405,
-        headers: { Allow: "POST" },
-      });
+      return json({ error: "Use POST to send a message." }, 405, { Allow: "POST" });
     }
 
-    const body = await request.json().catch(() => null);
-    const messages = body?.messages;
+    const contentType = request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase();
+    if (contentType !== "application/json") {
+      return json({ error: "Send the conversation as JSON." }, 415);
+    }
+
+    if (Number(request.headers.get("Content-Length")) > MAX_BODY_BYTES) {
+      return json({ error: "The conversation is too large." }, 413);
+    }
+
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown-client";
+    try {
+      const { success } = await env.CHAT_RATE_LIMITER.limit({ key: ip });
+      if (!success) {
+        return json({ error: "Too many messages. Please wait a minute and try again." }, 429, {
+          "Retry-After": "60",
+        });
+      }
+    } catch {
+      console.error("Chat rate limiter unavailable");
+      return json({ error: "The agent is unavailable. Please try again later." }, 503);
+    }
+
+    let messages;
+    const reader = request.body?.getReader();
+    if (!reader) return json({ error: "Send a conversation to get started." }, 400);
+
+    try {
+      const bytes = new Uint8Array(MAX_BODY_BYTES);
+      let size = 0;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (size + value.byteLength > MAX_BODY_BYTES) {
+          await reader.cancel().catch(() => {});
+          return json({ error: "The conversation is too large." }, 413);
+        }
+        bytes.set(value, size);
+        size += value.byteLength;
+      }
+      const body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, size)));
+      messages = body?.messages;
+    } catch {
+      return json({ error: "The conversation must be valid JSON." }, 400);
+    } finally {
+      reader.releaseLock();
+    }
 
     const validHistory =
       Array.isArray(messages) &&
@@ -33,9 +88,7 @@ export default {
       });
 
     if (!validHistory) {
-      return Response.json({ error: "The conversation is invalid or too long." }, {
-        status: 400,
-      });
+      return json({ error: "The conversation is invalid or too long." }, 400);
     }
 
     const guidance = messages.length === 1
@@ -72,13 +125,10 @@ export default {
         throw new Error("The model returned an empty reply.");
       }
 
-      return Response.json({ reply, complete: messages.length === 9 });
-    } catch (error) {
-      console.error("Workers AI call failed", error);
-      return Response.json(
-        { error: "The agent is unavailable. Please try again later." },
-        { status: 503 },
-      );
+      return json({ reply, complete: messages.length === 9 });
+    } catch {
+      console.error("Workers AI call failed");
+      return json({ error: "The agent is unavailable. Please try again later." }, 503);
     }
   },
 };
